@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+stage="initialization"
+trap 'status=$?; printf "Synchronization failed during stage '\''%s'\'': %s\n" "$stage" "${BASH_COMMAND}" >&2; exit "$status"' ERR
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG="${HERE}/config.sh"
 if [[ ! -f "$CONFIG" ]]; then
@@ -7,6 +9,7 @@ if [[ ! -f "$CONFIG" ]]; then
   exit 1
 fi
 # shellcheck source=/dev/null
+stage="loading configuration"
 source "$CONFIG"
 
 : "${AI_WORKFLOW_REPO_URL:?}"
@@ -14,8 +17,10 @@ source "$CONFIG"
 CLONE_DIR="${AI_WORKFLOW_CLONE_DIR:-${HERE}/repo}"
 USER_CURSOR="${HOME}/.cursor"
 
+stage="preparing .cursor directories"
 mkdir -p "$USER_CURSOR" "$CLONE_DIR"
 
+stage="updating workflow repository"
 if [[ -d "${CLONE_DIR}/.git" ]]; then
   git -C "$CLONE_DIR" fetch origin --prune
   git -C "$CLONE_DIR" checkout "$AI_WORKFLOW_BRANCH"
@@ -27,6 +32,7 @@ fi
 SRC="${CLONE_DIR}/.cursor"
 [[ -d "$SRC" ]] || { echo "No .cursor in clone" >&2; exit 1; }
 
+stage="synchronizing .cursor"
 rsync -a --delete \
   --exclude 'hooks.json' \
   "$SRC/" "$USER_CURSOR/"
@@ -55,4 +61,4 @@ for name in "${retired_skills[@]}"; do
   rm -rf "${USER_CURSOR}/skills/${name}"
 done
 
-echo "Synced .cursor to $USER_CURSOR"
+echo "Synchronization successful: .cursor -> $USER_CURSOR from $CLONE_DIR"

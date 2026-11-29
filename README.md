@@ -7,7 +7,7 @@ User-level delivery of skills, rules, and hooks for agent-driven development. Sl
 ```text
 ai_workflow/
 ├── .cursor/              # synced to the user profile (see below)
-├── workflow_autoupdate/  # install + daily git pull → sync
+├── install_and_autosync/ # install + daily git pull → sync
 ├── LICENSE
 └── README.md
 ```
@@ -19,26 +19,34 @@ ai_workflow/
 From a clone of this repo:
 
 ```powershell
-.\workflow_autoupdate\install.ps1
+.\install_and_autosync\install.ps1
 ```
 
-This copies scripts to `%USERPROFILE%\workflow_autoupdate\`, writes `config.ps1`, runs the first sync, and registers **Task Scheduler** job `AIWorkflowCursorSync` (daily 06:00).
+For a visible log window that stays open after completion, double-click:
 
-Manual sync: `%USERPROFILE%\workflow_autoupdate\sync.ps1`
+```text
+install_and_autosync\install.cmd
+```
+
+The `.cmd` launcher runs PowerShell, prints the installation path, sync result, and scheduled-task status, then pauses so the result remains visible. The PowerShell script itself installs to `%USERPROFILE%\workflow_autoupdate\`, writes `config.ps1`, synchronizes `.cursor` once, and registers **Task Scheduler** job `AIWorkflowCursorSync` (daily 06:00).
+
+Manual sync with visible output: `<user-home>\workflow_autoupdate\sync.cmd`
+
+Manual sync without a pause: `<user-home>\workflow_autoupdate\sync.ps1`
 
 ### Linux
 
 ```bash
-chmod +x workflow_autoupdate/install.sh workflow_autoupdate/sync.sh
-./workflow_autoupdate/install.sh
+chmod +x install_and_autosync/install.sh install_and_autosync/sync.sh
+./install_and_autosync/install.sh
 ```
 
-Installs `~/workflow_autoupdate/`, first sync, and a **cron** entry (06:00).
+Installs `~/workflow_autoupdate/`, performs the first sync, and creates a **cron** entry (06:00). The installer prints the installation path, sync result, and cron status.
 
 ### Sync target
 
 ```
-Windows: %USERPROFILE%\.cursor\
+Windows: `<user-home>\.cursor\`
 Linux:   ~/.cursor/
 ```
 
@@ -74,8 +82,11 @@ Shared helpers (no slash): `classify-change`, `code-review`, `tdd`, `worktree-is
 Under `.cursor/hooks/` — see [`.cursor/hooks/README.md`](.cursor/hooks/README.md). Example user wiring: [`.cursor/hooks/hooks.json.example`](.cursor/hooks/hooks.json.example). The docs hook command is the profile script:
 
 ```text
-python %USERPROFILE%\.cursor\hooks\update_docs_precommit.py
+python -c "import os,runpy; runpy.run_path(os.path.join(os.path.expanduser('~'), '.cursor', 'hooks', 'update_docs_precommit.py'), run_name='__main__')"
 ```
+
+Hook commands determine the home directory at runtime with Python
+`os.path.expanduser('~')`, so the same example works on Windows and Linux.
 
 A project `hooks.json` must not add another docs hook. Put repo rules in `scripts/docs_precommit_policy.py` (copy [`scripts/docs_precommit_policy.example.py`](scripts/docs_precommit_policy.example.py)). If the repo has `docs/testing-and-ci.md`, that file is the default CI doc.
 
