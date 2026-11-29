@@ -3,25 +3,25 @@
   "hooks": {
     "beforeReadFile": [
       {
-        "command": "python %USERPROFILE%\\.cursor\\hooks\\deny_secrets_read.py",
+        "command": "python -c \"import os,runpy; runpy.run_path(os.path.join(os.path.expanduser('~'), '.cursor', 'hooks', 'deny_secrets_read.py'), run_name='__main__')\"",
         "matcher": "Read",
         "failClosed": false
       }
     ],
     "preToolUse": [
       {
-        "command": "python %USERPROFILE%\\.cursor\\hooks\\deny_prod_write.py",
+        "command": "python -c \"import os,runpy; runpy.run_path(os.path.join(os.path.expanduser('~'), '.cursor', 'hooks', 'deny_prod_write.py'), run_name='__main__')\"",
         "matcher": "Write|StrReplace|Delete|EditNotebook",
         "failClosed": false
       }
     ],
     "beforeShellExecution": [
       {
-        "command": "python %USERPROFILE%\\.cursor\\hooks\\deny_prod_write.py",
+        "command": "python -c \"import os,runpy; runpy.run_path(os.path.join(os.path.expanduser('~'), '.cursor', 'hooks', 'deny_prod_write.py'), run_name='__main__')\"",
         "failClosed": false
       },
       {
-        "command": "python %USERPROFILE%\\.cursor\\hooks\\update_docs_precommit.py",
+        "command": "python -c \"import os,runpy; runpy.run_path(os.path.join(os.path.expanduser('~'), '.cursor', 'hooks', 'update_docs_precommit.py'), run_name='__main__')\"",
         "matcher": "git commit",
         "failClosed": false
       }
